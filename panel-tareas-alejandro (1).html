@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de Tareas — Alejandro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c14;
+    --bg2: #0d1220;
+    --bg3: #111827;
+    --border: #1a2744;
+    --border2: #243356;
+    --accent: #2563eb;
+    --accent2: #3b82f6;
+    --green: #16a34a;
+    --green2: #22c55e;
+    --teal: #0d9488;
+    --amber: #d97706;
+    --text: #c8d6e8;
+    --text2: #64748b;
+    --text3: #334155;
+    --today-bg: #0f1f3d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'JetBrains Mono', monospace; background: var(--bg); color: var(--text); min-height: 100vh; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 100vh; padding: 24px;
+  }
+  .login-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 14px; padding: 52px 44px; max-width: 420px;
+    width: 100%; text-align: center;
+  }
+  .login-icon { font-size: 48px; margin-bottom: 20px; }
+  .login-card h1 {
+    font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 800;
+    color: #e8f0ff; letter-spacing: -1.5px; margin-bottom: 6px;
+  }
+  .login-sub { font-size: 10px; letter-spacing: 3px; color: var(--text3); margin-bottom: 36px; }
+  #btn-login {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; padding: 15px 20px; background: #fff; color: #1f2937;
+    border: none; border-radius: 8px; font-size: 13px;
+    font-family: 'JetBrains Mono', monospace; font-weight: 700;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 1px;
+  }
+  #btn-login:hover { background: #f0f4ff; transform: translateY(-2px); box-shadow: 0 6px 24px rgba(37,99,235,0.25); }
+  .google-svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .login-note { font-size: 10px; color: var(--text3); margin-top: 20px; letter-spacing: 0.5px; }
+
+  /* ── HEADER ── */
+  #header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(8,12,20,0.96); backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border); padding: 16px 24px 12px;
+  }
+  .h-inner { max-width: 820px; margin: 0 auto; }
+  .h-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  .h-tag { font-size: 10px; letter-spacing: 3px; color: var(--accent2); font-weight: 700; margin-bottom: 3px; }
+  .h-title { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; color: #e8f0ff; letter-spacing: -1px; }
+  .h-stats { display: flex; gap: 18px; margin-top: 7px; align-items: baseline; }
+  .sv { font-size: 17px; font-weight: 700; }
+  .sl { font-size: 9px; letter-spacing: 2px; color: var(--text3); margin-left: 3px; }
+  .h-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+  #btn-refresh {
+    background: var(--accent); color: white; border: none; border-radius: 7px;
+    padding: 9px 18px; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    font-weight: 700; letter-spacing: 1.5px; cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 7px;
+  }
+  #btn-refresh:hover:not(:disabled) { background: #1d4ed8; }
+  #btn-refresh:disabled { background: var(--bg3); color: var(--text3); cursor: not-allowed; }
+  #sync-info { font-size: 9px; color: var(--text3); letter-spacing: 1px; }
+  #btn-signout {
+    background: none; color: var(--text3); border: none; font-size: 9px;
+    font-family: 'JetBrains Mono', monospace; letter-spacing: 1px;
+    cursor: pointer; transition: color 0.2s; padding: 0;
+  }
+  #btn-signout:hover { color: var(--text2); }
+  .h-progress { margin-top: 11px; background: var(--bg3); border-radius: 3px; height: 3px; overflow: hidden; }
+  .h-progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green2)); border-radius: 3px; transition: width 0.5s ease; }
+  .h-controls { display: flex; gap: 8px; margin-top: 11px; flex-wrap: wrap; }
+  .h-search {
+    flex: 1; min-width: 160px; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px 12px; color: var(--text);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; outline: none; transition: border-color 0.2s;
+  }
+  .h-search:focus { border-color: var(--border2); }
+  .h-search::placeholder { color: var(--text3); }
+  .ctrl-btn {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 6px;
+    padding: 7px 12px; color: var(--text2); font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 1px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .ctrl-btn:hover { border-color: var(--border2); color: var(--text); }
+  .ctrl-btn.active { background: #0f1f3d; border-color: var(--accent); color: var(--accent2); }
+
+  /* ── MAIN ── */
+  #main { max-width: 820px; margin: 0 auto; padding: 20px 24px 80px; }
+
+  /* ── STATES ── */
+  .state-loading { text-align: center; padding: 70px 0; color: var(--text3); }
+  .state-spinner { font-size: 34px; display: inline-block; margin-bottom: 14px; }
+  .state-msg { font-size: 11px; letter-spacing: 2px; }
+  .state-error { background: #180a0a; border: 1px solid #7f1d1d; border-radius: 8px; padding: 14px 16px; color: #f87171; font-size: 12px; margin-bottom: 16px; }
+  .state-empty { text-align: center; padding: 80px 0; color: var(--text3); }
+
+  /* ── MONTH SEP ── */
+  .month-sep {
+    font-size: 10px; letter-spacing: 3.5px; font-weight: 700; color: var(--text3);
+    padding: 22px 2px 9px; text-transform: uppercase;
+    border-bottom: 1px solid var(--border); margin-bottom: 10px;
+  }
+  .month-sep:first-child { padding-top: 4px; }
+
+  /* ── DAY GROUP ── */
+  .day-group { margin-bottom: 8px; border-radius: 9px; border: 1px solid var(--border); overflow: hidden; }
+  .day-group.is-today { border-color: var(--accent); }
+  .day-group.is-tomorrow { border-color: var(--teal); }
+  .day-group.all-done:not(.is-today) { opacity: 0.35; }
+
+  .day-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 14px; background: var(--bg2); cursor: pointer;
+    user-select: none; transition: background 0.15s; gap: 10px;
+  }
+  .day-group.is-today .day-header { background: linear-gradient(90deg, var(--today-bg), var(--bg2)); }
+  .day-header:hover { background: var(--bg3); }
+  .dh-left { display: flex; align-items: center; gap: 10px; }
+  .dh-name { font-size: 10px; font-weight: 700; letter-spacing: 2.5px; min-width: 78px; color: var(--text3); }
+  .day-group.is-today .dh-name { color: var(--accent2); }
+  .day-group.is-tomorrow .dh-name { color: #2dd4bf; }
+  .dh-full { font-family: 'Syne', sans-serif; font-size: 13px; color: var(--text2); }
+  .day-group.is-today .dh-full { color: #7db3ff; }
+  .badge-hoy {
+    background: var(--accent); color: white; font-size: 8px;
+    padding: 2px 7px; border-radius: 3px; letter-spacing: 2px; font-weight: 700;
+  }
+  .dh-right { display: flex; align-items: center; gap: 10px; }
+  .dh-count { font-size: 11px; color: var(--text3); }
+  .dh-done { color: var(--green2); }
+  .dh-chevron { font-size: 9px; color: var(--text3); transition: transform 0.2s; display: inline-block; }
+  .dh-chevron.open { transform: rotate(90deg); }
+
+  /* ── EVENT ROW ── */
+  .ev-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; border-top: 1px solid rgba(26,39,68,0.5);
+    cursor: pointer; transition: background 0.12s;
+  }
+  .ev-row:hover { background: var(--bg3); }
+  .ev-check {
+    width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid var(--text3);
+    background: transparent; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all 0.15s; font-size: 10px; color: white;
+  }
+  .ev-check.on { background: var(--green); border-color: var(--green); }
+  .ev-body { flex: 1; min-width: 0; }
+  .ev-title {
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.2s;
+  }
+  .ev-row.done .ev-title { text-decoration: line-through; text-decoration-color: var(--text3); color: var(--text3); }
+  .ev-meta { font-size: 10px; color: var(--text3); margin-top: 2px; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev-time { font-size: 11px; color: var(--accent2); flex-shrink: 0; font-weight: 600; letter-spacing: 0.5px; }
+  .ev-row.done .ev-time { color: var(--text3); }
+  .ev-allday { font-size: 9px; color: var(--text3); flex-shrink: 0; letter-spacing: 1px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+  .spin { display: inline-block; animation: spin 1s linear infinite; }
+  .pulsing { animation: pulse 1.5s ease infinite; }
+  .fade-up { animation: fadeUp 0.25s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-icon">📋</div>
+    <h1>Panel de Tareas</h1>
+    <p class="login-sub">ALEJANDRO · APAREJADOR · MOTRIL</p>
+    <button id="btn-login" onclick="doLogin()">
+      <svg class="google-svg" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+      </svg>
+      INICIAR SESIÓN CON GOOGLE
+    </button>
+    <p class="login-note">Solo accede a tu Google Calendar. Sin servidores intermedios.</p>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div id="app" style="display:none">
+  <div id="header">
+    <div class="h-inner">
+      <div class="h-top">
+        <div>
+          <div class="h-tag">ALEJANDRO · APAREJADOR · MOTRIL</div>
+          <div class="h-title">Panel de Tareas</div>
+          <div class="h-stats">
+            <div><span class="sv" id="s-total" style="color:#64748b">0</span><span class="sl">TOTAL</span></div>
+            <div><span class="sv" id="s-pend" style="color:#d97706">0</span><span class="sl">PEND.</span></div>
+            <div><span class="sv" id="s-done" style="color:#22c55e">0</span><span class="sl">HECHOS</span></div>
+          </div>
+        </div>
+        <div class="h-right">
+          <button id="btn-refresh" onclick="loadCalendar()">
+            <span id="ri">⟳</span> ACTUALIZAR
+          </button>
+          <div id="sync-info"></div>
+          <button id="btn-signout" onclick="doSignout()">CERRAR SESIÓN</button>
+        </div>
+      </div>
+      <div class="h-progress"><div class="h-progress-fill" id="prog" style="width:0%"></div></div>
+      <div class="h-controls">
+        <input class="h-search" type="text" id="search" placeholder="Buscar tarea..." oninput="render()">
+        <button class="ctrl-btn" id="btn-pend" onclick="togglePending()">SOLO PENDIENTES</button>
+        <button class="ctrl-btn" id="btn-uncheck" onclick="uncheckAll()" style="display:none">DESMARCAR TODO</button>
+      </div>
+    </div>
+  </div>
+  <div id="main"><div id="container"></div></div>
+</div>
+
+<script src="https://accounts.google.com/gsi/client"></script>
+<script>
+const CLIENT_ID = '297848718516-b920qr8c893co44s42crrf6vkjehp213.apps.googleusercontent.com';
+const SCOPE     = 'https://www.googleapis.com/auth/calendar.readonly';
+const K_EV  = 'alex_ev_v4';
+const K_CHK = 'alex_chk_v4';
+const K_DAT = 'alex_dat_v4';
+
+const DIAS  = ['DOMINGO','LUNES','MARTES','MIÉRCOLES','JUEVES','VIERNES','SÁBADO'];
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const today = new Date().toISOString().split('T')[0];
+
+let token     = null;
+let tokenClient = null;
+let events    = [];
+let checked   = {};
+let collapsed = {};
+let onlyPend  = false;
+
+// ── INIT ──────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  checked = JSON.parse(localStorage.getItem(K_CHK) || '{}');
+  const saved = localStorage.getItem(K_EV);
+
+  // Init Google token client (no redirect needed)
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: SCOPE,
+    callback: (resp) => {
+      if (resp.error) {
+        alert('Error de autenticación: ' + resp.error);
+        return;
+      }
+      token = resp.access_token;
+      showApp();
+      loadCalendar();
+    }
+  });
+
+  const saved_dat = localStorage.getItem(K_DAT);
+  // If we have cached events show them immediately
+  if (saved) {
+    events = JSON.parse(saved);
+    showApp();
+    render();
+    updateStats();
+    // Re-auth silently and refresh if needed
+    if (saved_dat !== today) {
+      silentRefresh();
+    }
+  } else {
+    showLogin();
+  }
+});
+
+function showLogin() {
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+function showApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+}
+
+// ── AUTH ──────────────────────────────────────────────────────────
+function doLogin() {
+  // Uses Google Identity Services popup — no redirect, no deprecated implicit flow
+  tokenClient.requestAccessToken({ prompt: 'select_account' });
+}
+
+function silentRefresh() {
+  // Try to get token without user interaction (uses existing session)
+  tokenClient.requestAccessToken({ prompt: '' });
+}
+
+function doSignout() {
+  if (token) google.accounts.oauth2.revoke(token, () => {});
+  token = null;
+  localStorage.removeItem(K_EV);
+  localStorage.removeItem(K_DAT);
+  events = [];
+  showLogin();
+}
+
+// ── LOAD CALENDAR ─────────────────────────────────────────────────
+async function loadCalendar() {
+  if (!token) { showLogin(); return; }
+
+  const btn = document.getElementById('btn-refresh');
+  const ri  = document.getElementById('ri');
+  btn.disabled = true;
+  ri.classList.add('spin');
+
+  setContainer('<div class="state-loading"><div class="state-spinner spin">◌</div><div class="state-msg pulsing">CONECTANDO CON GOOGLE CALENDAR...</div></div>');
+
+  try {
+    // 1. Get calendar list
+    const clResp = await gFetch('https://www.googleapis.com/calendar/v3/users/me/calendarList');
+    if (!clResp.ok) { handleAuthError(clResp.status); return; }
+    const clData = await clResp.json();
+    const cals   = clData.items || [];
+
+    setContainer(`<div class="state-loading"><div class="state-spinner spin">◌</div><div class="state-msg pulsing">CARGANDO ${cals.length} CALENDARIOS...</div></div>`);
+
+    const tMin = '2025-10-01T00:00:00Z';
+    const tMax = '2026-12-31T23:59:59Z';
+    const all  = [];
+
+    // 2. Get events from each calendar
+    for (const cal of cals) {
+      let pageToken = null;
+      do {
+        let url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events`
+          + `?timeMin=${tMin}&timeMax=${tMax}&singleEvents=true&orderBy=startTime&maxResults=2500`;
+        if (pageToken) url += '&pageToken=' + pageToken;
+
+        const evResp = await gFetch(url);
+        if (!evResp.ok) break;
+        const evData = await evResp.json();
+
+        for (const ev of (evData.items || [])) {
+          const isAllDay = !ev.start?.dateTime;
+          const startRaw = ev.start?.dateTime || ev.start?.date || '';
+          const endRaw   = ev.end?.dateTime   || ev.end?.date   || '';
+          const date     = isAllDay ? startRaw : startRaw.split('T')[0];
+          const time     = isAllDay ? null : startRaw.split('T')[1]?.slice(0,5) || null;
+          const endTime  = (!isAllDay && endRaw) ? endRaw.split('T')[1]?.slice(0,5) || null : null;
+          if (!date) continue;
+          all.push({
+            id:       ev.id,
+            title:    ev.summary || '(Sin título)',
+            date, time, endTime,
+            allDay:   isAllDay,
+            calendar: cal.summary || '',
+            location: ev.location || null,
+          });
+        }
+        pageToken = evData.nextPageToken || null;
+      } while (pageToken);
+    }
+
+    // 3. Sort
+    all.sort((a, b) => {
+      const d = a.date.localeCompare(b.date);
+      if (d !== 0) return d;
+      if (!a.time && !b.time) return 0;
+      if (!a.time) return -1;
+      if (!b.time) return 1;
+      return a.time.localeCompare(b.time);
+    });
+
+    events = all;
+    localStorage.setItem(K_EV,  JSON.stringify(events));
+    localStorage.setItem(K_DAT, today);
+    document.getElementById('sync-info').textContent = `SYNC: ${today} · ${events.length} EVS`;
+    render();
+    updateStats();
+
+  } catch (e) {
+    setContainer(`<div class="state-error">⚠ ERROR: ${e.message}</div>`);
+  }
+
+  btn.disabled = false;
+  ri.classList.remove('spin');
+}
+
+function gFetch(url) {
+  return fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+}
+
+function handleAuthError(status) {
+  if (status === 401 || status === 403) {
+    localStorage.removeItem(K_TOK);
+    token = null;
+    showLogin();
+  }
+  const btn = document.getElementById('btn-refresh');
+  const ri  = document.getElementById('ri');
+  btn.disabled = false;
+  ri.classList.remove('spin');
+}
+
+// ── RENDER ────────────────────────────────────────────────────────
+function render() {
+  const search = (document.getElementById('search')?.value || '').toLowerCase();
+  const filtered = events.filter(ev => {
+    if (onlyPend && checked[ev.id]) return false;
+    if (search && !ev.title.toLowerCase().includes(search) &&
+        !ev.calendar.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  // Group by date
+  const grouped = {};
+  for (const ev of filtered) {
+    if (!grouped[ev.date]) grouped[ev.date] = [];
+    grouped[ev.date].push(ev);
+  }
+  const dates = Object.keys(grouped).sort();
+
+  if (!dates.length) {
+    setContainer('<div class="state-empty"><div style="font-size:40px;margin-bottom:12px">◻</div><div style="font-size:11px;letter-spacing:2px">SIN RESULTADOS</div></div>');
+    return;
+  }
+
+  let html = '';
+  let lastMonth = '';
+
+  dates.forEach((dateStr, i) => {
+    const d = new Date(dateStr + 'T12:00:00');
+    const month = `${MESES[d.getMonth()].toUpperCase()} ${d.getFullYear()}`;
+    if (month !== lastMonth) {
+      html += `<div class="month-sep">${month}</div>`;
+      lastMonth = month;
+    }
+
+    const isToday    = dateStr === today;
+    const isTomorrow = (() => { const t = new Date(); t.setDate(t.getDate()+1); return dateStr === t.toISOString().split('T')[0]; })();
+    const isPast     = dateStr < today;
+    const dayEvs     = grouped[dateStr];
+    const doneCnt    = dayEvs.filter(e => checked[e.id]).length;
+    const allDone    = doneCnt === dayEvs.length;
+    const isCollapsed = collapsed[dateStr] ?? (isPast && !isToday);
+
+    const dayName = isToday ? 'HOY' : isTomorrow ? 'MAÑANA' : DIAS[d.getDay()];
+    const dayFull = `${d.getDate()} de ${MESES[d.getMonth()]} ${d.getFullYear()}`;
+
+    const cls = ['day-group',
+      isToday    ? 'is-today'    : '',
+      isTomorrow ? 'is-tomorrow' : '',
+      allDone    ? 'all-done'    : ''
+    ].filter(Boolean).join(' ');
+
+    html += `<div class="${cls} fade-up" style="animation-delay:${Math.min(i,30)*15}ms">
+      <div class="day-header" onclick="toggleDay('${dateStr}')">
+        <div class="dh-left">
+          <span class="dh-name">${dayName}</span>
+          <span class="dh-full">${dayFull}</span>
+          ${isToday ? '<span class="badge-hoy">HOY</span>' : ''}
+        </div>
+        <div class="dh-right">
+          <span class="dh-count">${allDone ? '<span class="dh-done">✓ COMPLETO</span>' : `<span>${dayEvs.length - doneCnt}/${dayEvs.length}</span>`}</span>
+          <span class="dh-chevron ${isCollapsed ? '' : 'open'}">▶</span>
+        </div>
+      </div>`;
+
+    if (!isCollapsed) {
+      html += `<div class="ev-list">`;
+      dayEvs.forEach(ev => {
+        const isDone = !!checked[ev.id];
+        const timeHtml = ev.allDay
+          ? `<span class="ev-allday">TODO DÍA</span>`
+          : `<span class="ev-time">${ev.time || ''}${ev.endTime ? `<span style="color:var(--border2)"> — ${ev.endTime}</span>` : ''}</span>`;
+        const metaHtml = ev.calendar || ev.location
+          ? `<div class="ev-meta">${ev.calendar}${ev.location ? ' · ' + ev.location : ''}</div>`
+          : '';
+        html += `<div class="ev-row ${isDone ? 'done' : ''}" onclick="toggleCheck('${ev.id.replace(/'/g,"\\'")}')">
+          <div class="ev-check ${isDone ? 'on' : ''}">${isDone ? '✓' : ''}</div>
+          <div class="ev-body">
+            <div class="ev-title">${escHtml(ev.title)}</div>
+            ${metaHtml}
+          </div>
+          ${timeHtml}
+        </div>`;
+      });
+      html += `</div>`;
+    }
+    html += `</div>`;
+  });
+
+  setContainer(html);
+  updateStats();
+}
+
+function setContainer(html) {
+  document.getElementById('container').innerHTML = html;
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── INTERACTIONS ──────────────────────────────────────────────────
+function toggleCheck(id) {
+  checked[id] = !checked[id];
+  localStorage.setItem(K_CHK, JSON.stringify(checked));
+  render();
+}
+
+function toggleDay(dateStr) {
+  const current = collapsed[dateStr] ?? (dateStr < today && dateStr !== today);
+  collapsed[dateStr] = !current;
+  render();
+}
+
+function togglePending() {
+  onlyPend = !onlyPend;
+  document.getElementById('btn-pend').classList.toggle('active', onlyPend);
+  render();
+}
+
+function uncheckAll() {
+  checked = {};
+  localStorage.setItem(K_CHK, JSON.stringify(checked));
+  render();
+}
+
+function updateStats() {
+  const total = events.length;
+  const done  = events.filter(e => checked[e.id]).length;
+  const pend  = total - done;
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-pend').textContent  = pend;
+  document.getElementById('s-done').textContent  = done;
+  document.getElementById('prog').style.width = total > 0 ? `${(done/total)*100}%` : '0%';
+  document.getElementById('btn-uncheck').style.display = done > 0 ? 'block' : 'none';
+
+  const si = localStorage.getItem(K_DAT);
+  if (si) document.getElementById('sync-info').textContent = `SYNC: ${si} · ${total} EVS`;
+}
+</script>
+</body>
+</html>
